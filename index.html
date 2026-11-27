@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a90e2">
+<title>FocusMind — Seu ritmo. Seu caminho.</title>
+<style>
+:root{--blue:#4a90e2;--blue-dark:#326fb5;--green:#6fcf97;--purple:#9b51e0;--bg:#f7f9fc;--ink:#1a1a1a;--muted:#778294;--line:#e8edf4;--white:#fff;--shadow:0 7px 22px #2538580c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.app{max-width:520px;min-height:100vh;margin:auto;background:var(--bg);padding:26px 20px 100px;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{font-weight:800;font-size:21px;letter-spacing:-.5px}.eyebrow{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}.muted{color:var(--muted)}h1{font-size:30px;line-height:1.15;margin:8px 0 10px;letter-spacing:-.8px}h2{font-size:20px;margin:24px 0 14px}p{line-height:1.5}.sub{color:var(--muted);margin:0 0 24px}
+.card{background:var(--white);border-radius:22px;padding:18px;margin:12px 0;box-shadow:var(--shadow)}.hero{background:#eaf2fd;border-radius:24px;padding:20px;margin:18px 0 24px}.pill{display:inline-block;border-radius:30px;background:#dceafd;color:var(--blue-dark);padding:6px 12px;font-size:11px;font-weight:800}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.btn{width:100%;background:var(--blue-dark);color:white;padding:16px 18px;border-radius:16px;font-weight:750;margin-top:12px;min-height:52px}.btn:hover{filter:brightness(.96)}.btn.purple{background:var(--purple)}.btn.light{background:#edf4fd;color:var(--blue-dark)}.textbtn{background:none;color:var(--blue-dark);font-weight:700;padding:8px}.field{margin:16px 0}.field label{display:block;font-weight:700;font-size:14px;margin-bottom:8px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:15px;color:var(--ink);outline:none}.field textarea{min-height:110px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4a90e21c}
+.auth{max-width:420px;margin:8vh auto 0}.auth .brand{text-align:center;font-size:24px;margin-bottom:40px}.auth h1{font-size:29px}.auth-foot{text-align:center;color:var(--muted);margin-top:22px;font-size:14px}
+.task{display:flex;gap:12px;align-items:flex-start}.check{width:26px;height:26px;border:2px solid #cbd5e1;border-radius:9px;background:white;flex:none;color:#277b58;font-weight:900}.check.done{background:#e7f6ee;border-color:#e7f6ee}.task-main{flex:1;min-width:0}.task-title{font-weight:750}.done-text{text-decoration:line-through;color:#8b95a4}.meta{font-size:13px;color:var(--muted);margin-top:5px}.tag{border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800}.Alta{background:#fff0e7;color:#a45b2e}.Média{background:#f3eafa;color:#8750b4}.Baixa{background:#e8f6ee;color:#39795a}
+.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:grid;grid-template-columns:repeat(4,1fr);background:#ffffffed;border-top:1px solid var(--line);padding:9px 8px 14px;backdrop-filter:blur(12px);z-index:5}.nav{background:none;color:#7d8796;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 2px}.nav b{font-size:20px;font-weight:500}.nav.active{color:var(--blue-dark);font-weight:800}.nav.active b{background:#eaf2fd;border-radius:20px;padding:2px 18px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:#fff;border-radius:14px;padding:10px 2px;text-align:center;font-size:12px}.day strong{display:block;font-size:16px;margin-top:6px}.day.selected{background:#eaf2fd;color:var(--blue-dark);font-weight:800}
+.tabs{display:flex;background:#eaf0f7;border-radius:14px;padding:4px;margin:18px 0}.tabs button{flex:1;padding:10px 3px;border-radius:11px;background:transparent;color:var(--muted);font-size:12px}.tabs button.active{background:white;color:var(--blue-dark);font-weight:800}
+.habitgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.habit{background:#fff;border-radius:20px;padding:16px}.progress{height:7px;background:#e9edf2;border-radius:9px;overflow:hidden;margin-top:12px}.progress span{display:block;height:100%;background:var(--green);border-radius:9px}
+.moodgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mood{background:white;border:2px solid transparent;border-radius:18px;padding:17px 6px;text-align:center}.mood span{display:block;font-size:25px;margin-bottom:6px}.mood.selected{border-color:var(--purple);background:#f4eafa;color:#8141b5;font-weight:800}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#eaf2fd;padding:18px;border-radius:22px;margin:20px 0}.stat strong{display:block;color:var(--blue-dark);font-size:30px}.bars{display:flex;align-items:end;justify-content:space-around;height:140px;padding-top:12px}.barcol{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;color:var(--muted);height:100%;justify-content:end}.bar{width:27px;background:#bcd5f3;border-radius:9px 9px 4px 4px;min-height:8px}.bar.today{background:var(--blue)}
+.notice{background:#eaf6ef;color:#39795a;padding:16px;border-radius:16px;font-size:14px;font-weight:650;margin:18px 0}
+@media(min-width:700px){body{padding:24px 0}.app{border-radius:28px;box-shadow:0 15px 60px #172b4d18;min-height:calc(100vh - 48px)}.bottom{bottom:24px;border-radius:0 0 28px 28px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section id="welcome" class="auth">
+    <div class="brand">🌱 FocusMind</div>
+    <div class="eyebrow">Seu ritmo. Seu caminho.</div>
+    <h1>Estude com foco, sem se sobrecarregar</h1>
+    <p class="sub">Organize seus estudos, cultive bons hábitos e cuide de você. Um passo de cada vez.</p>
+    <button class="btn" onclick="show('register')">Começar</button>
+    <button class="btn light" onclick="show('login')">Já tenho uma conta</button>
+  </section>
+
+  <section id="login" class="auth hidden">
+    <div class="brand">🌱 FocusMind</div><h1>Bom ter você de volta.</h1><p class="sub">Seu próximo passo começa com calma.</p>
+    <form onsubmit="login(event)"><div class="field"><label>E-mail</label><input id="loginEmail" type="email" placeholder="voce@exemplo.com" required></div><div class="field"><label>Senha</label><input type="password" placeholder="Sua senha" required></div>
+    <div class="row"><span></span><button type="button" class="textbtn" onclick="show('recover')">Esqueci minha senha</button></div><button class="btn">Entrar</button></form>
+    <p class="auth-foot">Ainda não tem conta? <button class="textbtn" onclick="show('register')">Criar conta</button></p>
+  </section>
+
+  <section id="register" class="auth hidden">
+    <div class="brand">🌱 FocusMind</div><h1>Comece no seu ritmo.</h1><p class="sub">Mais equilíbrio para a sua rotina de estudos.</p>
+    <form onsubmit="register(event)"><div class="field"><label>Como podemos te chamar?</label><input id="regName" placeholder="Seu nome" required></div><div class="field"><label>E-mail</label><input type="email" placeholder="voce@exemplo.com" required></div><div class="field"><label>Senha</label><input type="password" minlength="8" placeholder="Pelo menos 8 caracteres" required></div><button class="btn">Criar conta</button></form>
+    <p class="auth-foot">Já tem conta? <button class="textbtn" onclick="show('login')">Entrar</button></p>
+  </section>
+
+  <section id="recover" class="auth hidden"><div class="brand">🌱 FocusMind</div><h1>Vamos recuperar seu acesso.</h1><p class="sub">Informe seu e-mail para continuar.</p><form onsubmit="event.preventDefault();alert('Esta é uma demonstração: nenhum e-mail será enviado.');show('login')"><div class="field"><label>E-mail</label><input type="email" required placeholder="voce@exemplo.com"></div><button class="btn">Enviar link de recuperação</button></form><button class="textbtn" onclick="show('login')">Voltar para entrar</button></section>
+
+  <main id="main" class="hidden">
+    <header><div><div class="eyebrow" id="dateLabel">SEU DIA, NO SEU RITMO</div><div class="brand">FocusMind</div></div><button class="textbtn" onclick="alert('Você está em dia com seu planejamento!')">♧</button></header>
+    <section id="homePage">
+      <h1 id="hello">Olá!</h1>
+      <div class="hero"><span class="pill">CHECK-IN DE HOJE</span><h2 id="homeMood" style="margin:12px 0 4px">Como você está?</h2><p class="muted" style="margin:0">Aproveite a energia. E lembre de pausar.</p><button class="textbtn" onclick="go('checkin')">Atualizar →</button></div>
+      <div class="row"><h2 style="margin:0">Tarefas de hoje</h2><button class="textbtn" onclick="go('tasks')">Ver todas</button></div>
+      <div id="homeTasks"></div>
+      <h2>Pequenos hábitos</h2><div class="habitgrid"><div class="habit"><div class="muted">💧 <span id="waterText">3 de 6 copos</span></div><b>Beber água</b><div class="progress"><span id="waterBar" style="width:50%"></span></div><button class="textbtn" onclick="water()">+ 1 copo</button></div><div class="habit"><div class="muted">🌿 <span id="pauseText">1 de 2 pausas</span></div><b>Pausa consciente</b><div class="progress"><span id="pauseBar" style="width:50%"></span></div><button class="textbtn" onclick="pause()">+ 1 pausa</button></div></div>
+      <button class="btn" onclick="go('newtask')">＋ Nova tarefa</button>
+    </section>
+    <section id="tasksPage" class="hidden"><div class="eyebrow">Sua rotina, mais leve</div><h1>Minhas tarefas</h1><div class="week" id="week"></div><div class="tabs"><button class="active" data-filter="all" onclick="filterTasks('all',this)">Todas</button><button data-filter="pending" onclick="filterTasks('pending',this)">Pendentes</button><button data-filter="done" onclick="filterTasks('done',this)">Feitas</button></div><div class="row"><b>Hoje</b><span class="muted" id="taskCount"></span></div><div id="taskList"></div><div class="notice">🌿 Uma tarefa de cada vez já é progresso.</div><button class="btn" onclick="go('newtask')">＋ Nova tarefa</button></section>
+    <section id="newtaskPage" class="hidden"><button class="textbtn" onclick="go('tasks')">← Voltar</button><div class="eyebrow">Organize sem pressa</div><h1>O que vamos estudar?</h1><p class="sub">Planeje um passo possível para hoje.</p><form onsubmit="saveTask(event)"><div class="field"><label>Título da tarefa</label><input id="taskTitle" required placeholder="Ex.: Resolver exercícios"></div><div class="field"><label>Matéria ou categoria</label><input id="taskSubject" placeholder="Ex.: Matemática"></div><div class="field"><label>Tempo estimado (minutos)</label><input id="taskTime" type="number" min="5" step="5" value="30"></div><div class="field"><label>Prioridade</label><select id="taskPriority"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></div><label><input id="includeBreak" type="checkbox" checked> Incluir uma pausa de 5 minutos</label><button class="btn">Salvar tarefa</button></form></section>
+    <section id="checkinPage" class="hidden"><h1>Um momento para você</h1><p class="sub">Faça uma pausa e escute sua mente.</p><h2>Como você está se sentindo agora?</h2><div class="moodgrid" id="moods"><button class="mood" onclick="chooseMood(this,'Feliz')"><span>☺️</span>Feliz</button><button class="mood" onclick="chooseMood(this,'Neutro')"><span>😐</span>Neutro</button><button class="mood" onclick="chooseMood(this,'Cansado')"><span>😴</span>Cansado</button><button class="mood" onclick="chooseMood(this,'Ansioso')"><span>😣</span>Ansioso</button><button class="mood" onclick="chooseMood(this,'Motivado')"><span>✨</span>Motivado</button></div><div class="field"><label>Quer escrever algo? <span class="muted">(Opcional)</span></label><textarea id="moodNote" maxlength="300" placeholder="O que está passando pela sua cabeça?"></textarea></div><p class="muted">Tudo bem não estar bem todos os dias. Este espaço é seu, sem julgamentos.</p><button class="btn purple" onclick="saveMood()">Registrar</button></section>
+    <section id="progressPage" class="hidden"><h1>Seu progresso</h1><p class="sub">Cada pequeno passo faz diferença.</p><div class="statgrid"><div class="stat"><strong id="hours">0h</strong><span class="muted">de estudo na semana</span></div><div class="stat"><strong id="percent">0%</strong><span class="muted">da sua meta de 10h</span></div></div><div class="card"><div class="row"><b>Tempo de estudo</b><span class="muted">Sua semana</span></div><div class="bars" id="bars"></div></div><div class="card"><div class="row"><b>Hábitos em dia</b><b style="color:#39795a" id="habitPercent">50%</b></div><p class="muted">Continue construindo uma rotina possível.</p><div class="progress"><span id="habitBar" style="width:50%"></span></div></div><div class="notice">🌿 Progredir também é respeitar seu ritmo.</div></section>
+  </main>
+</div>
+<nav class="bottom hidden" id="bottom"><button class="nav active" onclick="go('home')"><b>⌂</b>Hoje</button><button class="nav" onclick="go('tasks')"><b>▣</b>Tarefas</button><button class="nav" onclick="go('checkin')"><b>☻</b>Check-in</button><button class="nav" onclick="go('progress')"><b>▥</b>Progresso</button></nav>
+<script>
+const $=id=>document.getElementById(id);
+let tasks=JSON.parse(localStorage.getItem('fm_tasks')||'null')||[
+{id:1,title:'Revisar biologia',subject:'Biologia',time:45,priority:'Baixa',done:true},
+{id:2,title:'Resolver exercícios',subject:'Matemática',time:50,priority:'Alta',done:false},
+{id:3,title:'Ler o capítulo 4',subject:'Direito constitucional',time:25,priority:'Média',done:false}
+];
+let user=localStorage.getItem('fm_name')||'Ana', mood=localStorage.getItem('fm_mood')||'', waterCount=+(localStorage.getItem('fm_water')||3), pauseCount=+(localStorage.getItem('fm_pause')||1), filter='all';
+function persist(){localStorage.setItem('fm_tasks',JSON.stringify(tasks))}
+function show(id){['welcome','login','register','recover'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$('main').classList.add('hidden');$('bottom').classList.add('hidden')}
+function login(e){e.preventDefault();user=localStorage.getItem('fm_name')||'Ana';enter()}
+function register(e){e.preventDefault();user=$('regName').value.trim();localStorage.setItem('fm_name',user);enter()}
+function enter(){ $('hello').textContent='Olá, '+user; $('main').classList.remove('hidden');$('bottom').classList.remove('hidden');go('home');render(); }
+function go(page){['homePage','tasksPage','newtaskPage','checkinPage','progressPage'].forEach(x=>$(x).classList.add('hidden'));$(page+'Page').classList.remove('hidden');document.querySelectorAll('.nav').forEach((n,i)=>n.classList.toggle('active',['home','tasks','checkin','progress'][i]===page));if(page==='tasks')renderTasks();if(page==='progress')renderProgress();if(page==='home')renderHome();window.scrollTo(0,0)}
+function taskHTML(t){return `<div class="card task"><button class="check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</button><div class="task-main"><div class="task-title ${t.done?'done-text':''}">${escapeHTML(t.title)}</div><div class="meta">${escapeHTML(t.subject||'Geral')} · ${t.time} min ${t.done?'· Concluída':''}</div></div><span class="tag ${t.priority}">${t.priority}</span></div>`}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderHome(){$('homeTasks').innerHTML=tasks.slice(0,3).map(taskHTML).join('')||'<p class="muted">Nenhuma tarefa por enquanto.</p>';$('homeMood').textContent=mood?'Você está '+mood.toLowerCase():'Como você está?';$('waterText').textContent=waterCount+' de 6 copos';$('waterBar').style.width=Math.min(100,waterCount/6*100)+'%';$('pauseText').textContent=pauseCount+' de 2 pausas';$('pauseBar').style.width=Math.min(100,pauseCount/2*100)+'%'}
+function renderTasks(){let list=tasks.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done));$('taskList').innerHTML=list.map(taskHTML).join('')||'<p class="muted">Nada por aqui ainda.</p>';$('taskCount').textContent=tasks.filter(t=>t.done).length+' de '+tasks.length+' concluídas';$('week').innerHTML=['S','T','Q','Q','S','S','D'].map((d,i)=>`<div class="day ${i===0?'selected':''}">${d}<strong>${23+i}</strong></div>`).join('')}
+function filterTasks(f,el){filter=f;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderTasks()}
+function toggleTask(id){let t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;persist();render()}}
+function saveTask(e){e.preventDefault();tasks.unshift({id:Date.now(),title:$('taskTitle').value,subject:$('taskSubject').value||'Geral',time:Math.max(5,+$('taskTime').value||30),priority:$('taskPriority').value,done:false});persist();e.target.reset();$('taskTime').value=30;go('tasks');render()}
+function chooseMood(el,m){mood=m;document.querySelectorAll('.mood').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
+function saveMood(){if(!mood){alert('Escolha como você está se sentindo.');return}localStorage.setItem('fm_mood',mood);localStorage.setItem('fm_note',$('moodNote').value);renderHome();alert('Seu check-in foi registrado. Cuide de você!');go('home')}
+function water(){waterCount=Math.min(6,waterCount+1);localStorage.setItem('fm_water',waterCount);renderHome()}
+function pause(){pauseCount=Math.min(2,pauseCount+1);localStorage.setItem('fm_pause',pauseCount);renderHome()}
+function renderProgress(){let mins=tasks.filter(t=>t.done).reduce((a,t)=>a+t.time,0);let hrs=mins/60;$('hours').textContent=hrs.toFixed(1)+'h';$('percent').textContent=Math.min(100,Math.round(hrs/10*100))+'%';$('habitPercent').textContent=Math.round((waterCount/6+pauseCount/2)/2*100)+'%';$('habitBar').style.width=$('habitPercent').textContent;let vals=[60,90,45,105,30,45,mins];$('bars').innerHTML=vals.map((v,i)=>`<div class="barcol"><span>${v}m</span><div class="bar ${i===6?'today':''}" style="height:${Math.max(8,v/110*85)}px"></div><span>${['Ter','Qua','Qui','Sex','Sáb','Dom','Seg'][i]}</span></div>`).join('')}
+function render(){renderHome();renderTasks();renderProgress()}
+$('dateLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}).toUpperCase();
+if(localStorage.getItem('fm_name'))enter();else show('welcome');
+</script>
+</body></html>
