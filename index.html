@@ -21,10 +21,17 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 .statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#eaf2fd;padding:18px;border-radius:22px;margin:20px 0}.stat strong{display:block;color:var(--blue-dark);font-size:30px}.bars{display:flex;align-items:end;justify-content:space-around;height:140px;padding-top:12px}.barcol{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;color:var(--muted);height:100%;justify-content:end}.bar{width:27px;background:#bcd5f3;border-radius:9px 9px 4px 4px;min-height:8px}.bar.today{background:var(--blue)}
 .notice{background:#eaf6ef;color:#39795a;padding:16px;border-radius:16px;font-size:14px;font-weight:650;margin:18px 0}
 @media(min-width:700px){body{padding:24px 0}.app{border-radius:28px;box-shadow:0 15px 60px #172b4d18;min-height:calc(100vh - 48px)}.bottom{bottom:24px;border-radius:0 0 28px 28px}}
+button:disabled{opacity:.65;cursor:wait}
+.feedback{margin:0 0 16px}
+.feedback.error{background:#fff0e7;color:#873517}
+.task-title,.meta{overflow-wrap:anywhere}
+.barcol{min-width:0;text-align:center;overflow-wrap:anywhere}
+.bar{max-width:100%}
 </style>
 </head>
 <body>
 <div class="app" id="app">
+  <p id="feedback" class="notice feedback hidden" role="status" aria-live="polite"></p>
   <section id="welcome" class="auth">
     <div class="brand">🌱 FocusMind</div>
     <div class="eyebrow">Seu ritmo. Seu caminho.</div>
@@ -36,64 +43,534 @@ header{display:flex;align-items:center;justify-content:space-between;margin-bott
 
   <section id="login" class="auth hidden">
     <div class="brand">🌱 FocusMind</div><h1>Bom ter você de volta.</h1><p class="sub">Seu próximo passo começa com calma.</p>
-    <form onsubmit="login(event)"><div class="field"><label>E-mail</label><input id="loginEmail" type="email" placeholder="voce@exemplo.com" required></div><div class="field"><label>Senha</label><input type="password" placeholder="Sua senha" required></div>
+    <form onsubmit="login(event)"><div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" autocomplete="email" type="email" placeholder="voce@exemplo.com" required></div><div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" autocomplete="current-password" type="password" placeholder="Sua senha" required></div>
     <div class="row"><span></span><button type="button" class="textbtn" onclick="show('recover')">Esqueci minha senha</button></div><button class="btn">Entrar</button></form>
     <p class="auth-foot">Ainda não tem conta? <button class="textbtn" onclick="show('register')">Criar conta</button></p>
   </section>
 
   <section id="register" class="auth hidden">
     <div class="brand">🌱 FocusMind</div><h1>Comece no seu ritmo.</h1><p class="sub">Mais equilíbrio para a sua rotina de estudos.</p>
-    <form onsubmit="register(event)"><div class="field"><label>Como podemos te chamar?</label><input id="regName" placeholder="Seu nome" required></div><div class="field"><label>E-mail</label><input type="email" placeholder="voce@exemplo.com" required></div><div class="field"><label>Senha</label><input type="password" minlength="8" placeholder="Pelo menos 8 caracteres" required></div><button class="btn">Criar conta</button></form>
+    <form onsubmit="register(event)"><div class="field"><label for="regName">Como podemos te chamar?</label><input id="regName" autocomplete="name" maxlength="80" placeholder="Seu nome" required></div><div class="field"><label for="regEmail">E-mail</label><input id="regEmail" autocomplete="email" type="email" placeholder="voce@exemplo.com" required></div><div class="field"><label for="regPassword">Senha</label><input id="regPassword" autocomplete="new-password" type="password" minlength="8" placeholder="Pelo menos 8 caracteres" required></div><button class="btn">Criar conta</button></form>
     <p class="auth-foot">Já tem conta? <button class="textbtn" onclick="show('login')">Entrar</button></p>
   </section>
 
-  <section id="recover" class="auth hidden"><div class="brand">🌱 FocusMind</div><h1>Vamos recuperar seu acesso.</h1><p class="sub">Informe seu e-mail para continuar.</p><form onsubmit="event.preventDefault();alert('Esta é uma demonstração: nenhum e-mail será enviado.');show('login')"><div class="field"><label>E-mail</label><input type="email" required placeholder="voce@exemplo.com"></div><button class="btn">Enviar link de recuperação</button></form><button class="textbtn" onclick="show('login')">Voltar para entrar</button></section>
+  <section id="recover" class="auth hidden">
+    <div class="brand">🌱 FocusMind</div>
+    <h1>Vamos recuperar seu acesso.</h1>
+    <p class="sub">Informe seu e-mail para continuar.</p>
+    <form onsubmit="recover(event)">
+      <div class="field"><label for="recoverEmail">E-mail</label><input id="recoverEmail" autocomplete="email" type="email" required placeholder="voce@exemplo.com"></div>
+      <button class="btn">Enviar link de recuperação</button>
+    </form>
+    <button class="textbtn" onclick="show('login')">Voltar para entrar</button>
+  </section>
+
+  <section id="reset" class="auth hidden">
+    <div class="brand">🌱 FocusMind</div>
+    <h1>Crie uma nova senha.</h1>
+    <form onsubmit="resetPassword(event)">
+      <div class="field"><label for="newPassword">Nova senha</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="btn">Salvar nova senha</button>
+    </form>
+    <button class="textbtn" onclick="logout()">Cancelar e sair</button>
+  </section>
 
   <main id="main" class="hidden">
-    <header><div><div class="eyebrow" id="dateLabel">SEU DIA, NO SEU RITMO</div><div class="brand">FocusMind</div></div><button class="textbtn" onclick="alert('Você está em dia com seu planejamento!')">♧</button></header>
+    <header><div><div class="eyebrow" id="dateLabel">SEU DIA, NO SEU RITMO</div><div class="brand">FocusMind</div></div><button class="textbtn" id="logoutButton" onclick="logout()">Sair</button></header>
     <section id="homePage">
       <h1 id="hello">Olá!</h1>
       <div class="hero"><span class="pill">CHECK-IN DE HOJE</span><h2 id="homeMood" style="margin:12px 0 4px">Como você está?</h2><p class="muted" style="margin:0">Aproveite a energia. E lembre de pausar.</p><button class="textbtn" onclick="go('checkin')">Atualizar →</button></div>
-      <div class="row"><h2 style="margin:0">Tarefas de hoje</h2><button class="textbtn" onclick="go('tasks')">Ver todas</button></div>
+      <div class="row"><h2 style="margin:0">Tarefas pendentes</h2><button class="textbtn" onclick="go('tasks')">Ver todas</button></div>
       <div id="homeTasks"></div>
-      <h2>Pequenos hábitos</h2><div class="habitgrid"><div class="habit"><div class="muted">💧 <span id="waterText">3 de 6 copos</span></div><b>Beber água</b><div class="progress"><span id="waterBar" style="width:50%"></span></div><button class="textbtn" onclick="water()">+ 1 copo</button></div><div class="habit"><div class="muted">🌿 <span id="pauseText">1 de 2 pausas</span></div><b>Pausa consciente</b><div class="progress"><span id="pauseBar" style="width:50%"></span></div><button class="textbtn" onclick="pause()">+ 1 pausa</button></div></div>
+      <h2>Pequenos hábitos</h2><div class="habitgrid"><div class="habit"><div class="muted">💧 <span id="waterText">0 de 6 copos</span></div><b>Beber água</b><div class="progress"><span id="waterBar" style="width:0%"></span></div><button class="textbtn" onclick="recordHabit('water_count', 6, this)">+ 1 copo</button></div><div class="habit"><div class="muted">🌿 <span id="pauseText">0 de 2 pausas</span></div><b>Pausa consciente</b><div class="progress"><span id="pauseBar" style="width:0%"></span></div><button class="textbtn" onclick="recordHabit('pause_count', 2, this)">+ 1 pausa</button></div></div>
       <button class="btn" onclick="go('newtask')">＋ Nova tarefa</button>
     </section>
-    <section id="tasksPage" class="hidden"><div class="eyebrow">Sua rotina, mais leve</div><h1>Minhas tarefas</h1><div class="week" id="week"></div><div class="tabs"><button class="active" data-filter="all" onclick="filterTasks('all',this)">Todas</button><button data-filter="pending" onclick="filterTasks('pending',this)">Pendentes</button><button data-filter="done" onclick="filterTasks('done',this)">Feitas</button></div><div class="row"><b>Hoje</b><span class="muted" id="taskCount"></span></div><div id="taskList"></div><div class="notice">🌿 Uma tarefa de cada vez já é progresso.</div><button class="btn" onclick="go('newtask')">＋ Nova tarefa</button></section>
-    <section id="newtaskPage" class="hidden"><button class="textbtn" onclick="go('tasks')">← Voltar</button><div class="eyebrow">Organize sem pressa</div><h1>O que vamos estudar?</h1><p class="sub">Planeje um passo possível para hoje.</p><form onsubmit="saveTask(event)"><div class="field"><label>Título da tarefa</label><input id="taskTitle" required placeholder="Ex.: Resolver exercícios"></div><div class="field"><label>Matéria ou categoria</label><input id="taskSubject" placeholder="Ex.: Matemática"></div><div class="field"><label>Tempo estimado (minutos)</label><input id="taskTime" type="number" min="5" step="5" value="30"></div><div class="field"><label>Prioridade</label><select id="taskPriority"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></div><label><input id="includeBreak" type="checkbox" checked> Incluir uma pausa de 5 minutos</label><button class="btn">Salvar tarefa</button></form></section>
-    <section id="checkinPage" class="hidden"><h1>Um momento para você</h1><p class="sub">Faça uma pausa e escute sua mente.</p><h2>Como você está se sentindo agora?</h2><div class="moodgrid" id="moods"><button class="mood" onclick="chooseMood(this,'Feliz')"><span>☺️</span>Feliz</button><button class="mood" onclick="chooseMood(this,'Neutro')"><span>😐</span>Neutro</button><button class="mood" onclick="chooseMood(this,'Cansado')"><span>😴</span>Cansado</button><button class="mood" onclick="chooseMood(this,'Ansioso')"><span>😣</span>Ansioso</button><button class="mood" onclick="chooseMood(this,'Motivado')"><span>✨</span>Motivado</button></div><div class="field"><label>Quer escrever algo? <span class="muted">(Opcional)</span></label><textarea id="moodNote" maxlength="300" placeholder="O que está passando pela sua cabeça?"></textarea></div><p class="muted">Tudo bem não estar bem todos os dias. Este espaço é seu, sem julgamentos.</p><button class="btn purple" onclick="saveMood()">Registrar</button></section>
-    <section id="progressPage" class="hidden"><h1>Seu progresso</h1><p class="sub">Cada pequeno passo faz diferença.</p><div class="statgrid"><div class="stat"><strong id="hours">0h</strong><span class="muted">de estudo na semana</span></div><div class="stat"><strong id="percent">0%</strong><span class="muted">da sua meta de 10h</span></div></div><div class="card"><div class="row"><b>Tempo de estudo</b><span class="muted">Sua semana</span></div><div class="bars" id="bars"></div></div><div class="card"><div class="row"><b>Hábitos em dia</b><b style="color:#39795a" id="habitPercent">50%</b></div><p class="muted">Continue construindo uma rotina possível.</p><div class="progress"><span id="habitBar" style="width:50%"></span></div></div><div class="notice">🌿 Progredir também é respeitar seu ritmo.</div></section>
+    <section id="tasksPage" class="hidden"><div class="eyebrow">Sua rotina, mais leve</div><h1>Minhas tarefas</h1><div class="week" id="week"></div><div class="tabs"><button class="active" data-filter="all" onclick="filterTasks('all')">Todas</button><button data-filter="pending" onclick="filterTasks('pending')">Pendentes</button><button data-filter="done" onclick="filterTasks('done')">Feitas</button></div><div class="row"><b>Tarefas</b><span class="muted" id="taskCount"></span></div><div id="taskList"></div><div class="notice">🌿 Uma tarefa de cada vez já é progresso.</div><button class="btn" onclick="go('newtask')">＋ Nova tarefa</button></section>
+    <section id="newtaskPage" class="hidden"><button class="textbtn" onclick="go('tasks')">← Voltar</button><div class="eyebrow">Organize sem pressa</div><h1>O que vamos estudar?</h1><p class="sub">Planeje um passo possível para hoje.</p><form id="newTaskForm" onsubmit="saveTask(event)"><div class="field"><label for="taskTitle">Título da tarefa</label><input id="taskTitle" required maxlength="200" placeholder="Ex.: Resolver exercícios"></div><div class="field"><label for="taskSubject">Matéria ou categoria</label><input id="taskSubject" maxlength="100" placeholder="Ex.: Matemática"></div><div class="field"><label for="taskTime">Tempo estimado (minutos)</label><input id="taskTime" type="number" min="5" step="5" value="30"></div><div class="field"><label for="taskPriority">Prioridade</label><select id="taskPriority"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></div><label><input id="includeBreak" type="checkbox" checked> Incluir uma pausa de 5 minutos</label><button class="btn">Salvar tarefa</button></form></section>
+    <section id="checkinPage" class="hidden"><h1>Um momento para você</h1><p class="sub">Faça uma pausa e escute sua mente.</p><h2>Como você está se sentindo agora?</h2><div class="moodgrid" id="moods"><button class="mood" data-mood="Feliz" onclick="chooseMood('Feliz')"><span>☺️</span>Feliz</button><button class="mood" data-mood="Neutro" onclick="chooseMood('Neutro')"><span>😐</span>Neutro</button><button class="mood" data-mood="Cansado" onclick="chooseMood('Cansado')"><span>😴</span>Cansado</button><button class="mood" data-mood="Ansioso" onclick="chooseMood('Ansioso')"><span>😣</span>Ansioso</button><button class="mood" data-mood="Motivado" onclick="chooseMood('Motivado')"><span>✨</span>Motivado</button></div><div class="field"><label for="moodNote">Quer escrever algo? <span class="muted">(Opcional)</span></label><textarea id="moodNote" maxlength="300" placeholder="O que está passando pela sua cabeça?"></textarea></div><p class="muted">Tudo bem não estar bem todos os dias. Este espaço é seu, sem julgamentos.</p><button class="btn purple" onclick="saveMood(this)">Registrar</button></section>
+    <section id="progressPage" class="hidden"><h1>Seu progresso</h1><p class="sub">Cada pequeno passo faz diferença.</p><div class="statgrid"><div class="stat"><strong id="hours">0h</strong><span class="muted">estimadas em tarefas concluídas</span></div><div class="stat"><strong id="percent">0%</strong><span class="muted">da sua meta de 10h</span></div></div><div class="card"><div class="row"><b>Tarefas concluídas</b><span class="muted">Criadas nos últimos 7 dias</span></div><div class="bars" id="bars"></div></div><div class="card"><div class="row"><b>Hábitos em dia</b><b style="color:#39795a" id="habitPercent">0%</b></div><p class="muted">Continue construindo uma rotina possível.</p><div class="progress"><span id="habitBar" style="width:0%"></span></div></div><div class="notice">🌿 Progredir também é respeitar seu ritmo.</div></section>
   </main>
 </div>
 <nav class="bottom hidden" id="bottom"><button class="nav active" onclick="go('home')"><b>⌂</b>Hoje</button><button class="nav" onclick="go('tasks')"><b>▣</b>Tarefas</button><button class="nav" onclick="go('checkin')"><b>☻</b>Check-in</button><button class="nav" onclick="go('progress')"><b>▥</b>Progresso</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"
+  integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
-const $=id=>document.getElementById(id);
-let tasks=JSON.parse(localStorage.getItem('fm_tasks')||'null')||[
-{id:1,title:'Revisar biologia',subject:'Biologia',time:45,priority:'Baixa',done:true},
-{id:2,title:'Resolver exercícios',subject:'Matemática',time:50,priority:'Alta',done:false},
-{id:3,title:'Ler o capítulo 4',subject:'Direito constitucional',time:25,priority:'Média',done:false}
-];
-let user=localStorage.getItem('fm_name')||'Ana', mood=localStorage.getItem('fm_mood')||'', waterCount=+(localStorage.getItem('fm_water')||3), pauseCount=+(localStorage.getItem('fm_pause')||1), filter='all';
-function persist(){localStorage.setItem('fm_tasks',JSON.stringify(tasks))}
-function show(id){['welcome','login','register','recover'].forEach(x=>$(x).classList.toggle('hidden',x!==id));$('main').classList.add('hidden');$('bottom').classList.add('hidden')}
-function login(e){e.preventDefault();user=localStorage.getItem('fm_name')||'Ana';enter()}
-function register(e){e.preventDefault();user=$('regName').value.trim();localStorage.setItem('fm_name',user);enter()}
-function enter(){ $('hello').textContent='Olá, '+user; $('main').classList.remove('hidden');$('bottom').classList.remove('hidden');go('home');render(); }
-function go(page){['homePage','tasksPage','newtaskPage','checkinPage','progressPage'].forEach(x=>$(x).classList.add('hidden'));$(page+'Page').classList.remove('hidden');document.querySelectorAll('.nav').forEach((n,i)=>n.classList.toggle('active',['home','tasks','checkin','progress'][i]===page));if(page==='tasks')renderTasks();if(page==='progress')renderProgress();if(page==='home')renderHome();window.scrollTo(0,0)}
-function taskHTML(t){return `<div class="card task"><button class="check ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</button><div class="task-main"><div class="task-title ${t.done?'done-text':''}">${escapeHTML(t.title)}</div><div class="meta">${escapeHTML(t.subject||'Geral')} · ${t.time} min ${t.done?'· Concluída':''}</div></div><span class="tag ${t.priority}">${t.priority}</span></div>`}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderHome(){$('homeTasks').innerHTML=tasks.slice(0,3).map(taskHTML).join('')||'<p class="muted">Nenhuma tarefa por enquanto.</p>';$('homeMood').textContent=mood?'Você está '+mood.toLowerCase():'Como você está?';$('waterText').textContent=waterCount+' de 6 copos';$('waterBar').style.width=Math.min(100,waterCount/6*100)+'%';$('pauseText').textContent=pauseCount+' de 2 pausas';$('pauseBar').style.width=Math.min(100,pauseCount/2*100)+'%'}
-function renderTasks(){let list=tasks.filter(t=>filter==='all'||(filter==='done'?t.done:!t.done));$('taskList').innerHTML=list.map(taskHTML).join('')||'<p class="muted">Nada por aqui ainda.</p>';$('taskCount').textContent=tasks.filter(t=>t.done).length+' de '+tasks.length+' concluídas';$('week').innerHTML=['S','T','Q','Q','S','S','D'].map((d,i)=>`<div class="day ${i===0?'selected':''}">${d}<strong>${23+i}</strong></div>`).join('')}
-function filterTasks(f,el){filter=f;document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderTasks()}
-function toggleTask(id){let t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;persist();render()}}
-function saveTask(e){e.preventDefault();tasks.unshift({id:Date.now(),title:$('taskTitle').value,subject:$('taskSubject').value||'Geral',time:Math.max(5,+$('taskTime').value||30),priority:$('taskPriority').value,done:false});persist();e.target.reset();$('taskTime').value=30;go('tasks');render()}
-function chooseMood(el,m){mood=m;document.querySelectorAll('.mood').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
-function saveMood(){if(!mood){alert('Escolha como você está se sentindo.');return}localStorage.setItem('fm_mood',mood);localStorage.setItem('fm_note',$('moodNote').value);renderHome();alert('Seu check-in foi registrado. Cuide de você!');go('home')}
-function water(){waterCount=Math.min(6,waterCount+1);localStorage.setItem('fm_water',waterCount);renderHome()}
-function pause(){pauseCount=Math.min(2,pauseCount+1);localStorage.setItem('fm_pause',pauseCount);renderHome()}
-function renderProgress(){let mins=tasks.filter(t=>t.done).reduce((a,t)=>a+t.time,0);let hrs=mins/60;$('hours').textContent=hrs.toFixed(1)+'h';$('percent').textContent=Math.min(100,Math.round(hrs/10*100))+'%';$('habitPercent').textContent=Math.round((waterCount/6+pauseCount/2)/2*100)+'%';$('habitBar').style.width=$('habitPercent').textContent;let vals=[60,90,45,105,30,45,mins];$('bars').innerHTML=vals.map((v,i)=>`<div class="barcol"><span>${v}m</span><div class="bar ${i===6?'today':''}" style="height:${Math.max(8,v/110*85)}px"></div><span>${['Ter','Qua','Qui','Sex','Sáb','Dom','Seg'][i]}</span></div>`).join('')}
-function render(){renderHome();renderTasks();renderProgress()}
-$('dateLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}).toUpperCase();
-if(localStorage.getItem('fm_name'))enter();else show('welcome');
+const PROJECT_URL = 'https://givmoppwbruypzxagzhn.supabase.co';
+const PUBLISHABLE_KEY = 'sb_publishable_dLpS1s12y-w-hS8z544b4Q_6j2e97X6';
+const APP_URL = 'https://jaquelinegentillazzarin-create.github.io/Focusmind/';
+const TASK_COLUMNS = 'id,title,subject,estimated_minutes,priority,done,include_break,created_at';
+const HABIT_COLUMNS = 'habit_date,water_count,pause_count';
+const $ = id => document.getElementById(id);
+const authScreens = ['welcome', 'login', 'register', 'recover', 'reset'];
+const pages = ['home', 'tasks', 'newtask', 'checkin', 'progress'];
+const redirect = new URLSearchParams(location.hash.slice(1));
+const recoveryToken = redirect.get('type') === 'recovery' ? redirect.get('access_token') : null;
+
+let client;
+let activeUser;
+let tasks = [];
+let mood = '';
+let selectedMood = '';
+let habits;
+let filter = 'all';
+let currentPage = '';
+let writing = false;
+let authPending = false;
+let pendingTask;
+let pendingCheckIn;
+
+function notice(text = '', isError = false) {
+  const element = $('feedback');
+  element.textContent = text;
+  element.classList.toggle('hidden', !text);
+  element.classList.toggle('error', isError);
+  if (isError) element.scrollIntoView({ block: 'nearest' });
+}
+
+function show(id, message = '', isError = false) {
+  for (const screen of authScreens) $(screen).classList.toggle('hidden', screen !== id);
+  $('main').classList.add('hidden');
+  $('bottom').classList.add('hidden');
+  currentPage = '';
+  notice(message, isError);
+}
+
+function authError(error) {
+  const messages = {
+    invalid_credentials: 'E-mail ou senha incorretos.',
+    email_not_confirmed: 'Confirme seu e-mail antes de entrar.',
+    weak_password: 'Escolha uma senha mais forte.',
+    same_password: 'Escolha uma senha diferente da atual.',
+    user_already_exists: 'Se já tem uma conta, tente entrar ou recuperar a senha.',
+    over_email_send_rate_limit: 'Aguarde um pouco antes de pedir outro e-mail.',
+    otp_expired: 'O link expirou. Solicite um novo link.'
+  };
+  return messages[error?.code] || 'Não foi possível concluir. Confira sua conexão e tente novamente.';
+}
+
+function result({ data, error }) {
+  if (error) throw error;
+  return data;
+}
+
+async function withAuth(action) {
+  if (!client || authPending) return;
+  authPending = true;
+  const buttons = document.querySelectorAll('.auth button, #logoutButton');
+  buttons.forEach(button => { button.disabled = true; });
+  notice();
+  try {
+    await action();
+  } catch (error) {
+    notice(authError(error), true);
+  } finally {
+    authPending = false;
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
+function login(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  return withAuth(async () => {
+    const { user } = result(await client.auth.signInWithPassword({
+      email: $('loginEmail').value.trim(),
+      password: $('loginPassword').value
+    }));
+    form.reset();
+    await enter(user);
+  });
+}
+
+function register(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const displayName = $('regName').value.trim();
+  if (!displayName) {
+    notice('Informe como podemos chamar você.', true);
+    return;
+  }
+  return withAuth(async () => {
+    const { session } = result(await client.auth.signUp({
+      email: $('regEmail').value.trim(),
+      password: $('regPassword').value,
+      options: { data: { display_name: displayName }, emailRedirectTo: APP_URL }
+    }));
+    form.reset();
+    if (session) await enter(session.user);
+    else show('login', 'Se o cadastro for elegível, você receberá um e-mail. Confirme seu endereço antes de entrar.');
+  });
+}
+
+function recover(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  return withAuth(async () => {
+    result(await client.auth.resetPasswordForEmail($('recoverEmail').value.trim(), { redirectTo: APP_URL }));
+    form.reset();
+    show('login', 'Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.');
+  });
+}
+
+function resetPassword(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  return withAuth(async () => {
+    const { user } = result(await client.auth.updateUser({ password: $('newPassword').value }));
+    sessionStorage.removeItem('focusmind-recovery-user');
+    form.reset();
+    await enter(user, 'Senha atualizada.');
+  });
+}
+
+async function logout() {
+  if (writing) return;
+  await withAuth(async () => {
+    result(await client.auth.signOut({ scope: 'local' }));
+    forgetAccount();
+    show('login', 'Você saiu da sua conta.');
+  });
+}
+
+function forgetAccount() {
+  activeUser = undefined;
+  tasks = [];
+  habits = undefined;
+  mood = selectedMood = '';
+  pendingTask = pendingCheckIn = undefined;
+  filter = 'all';
+  $('newTaskForm').reset();
+  $('moodNote').value = '';
+  updateMoodButtons();
+  sessionStorage.removeItem('focusmind-recovery-user');
+}
+
+function localDateKey(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')].join('-');
+}
+
+function startOfToday() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return today;
+}
+
+async function readTasks(userId) {
+  const rows = [];
+  const pageSize = 200;
+  for (let offset = 0; ; offset += pageSize) {
+    const batch = result(await client.from('focusmind_tasks').select(TASK_COLUMNS)
+      .eq('user_id', userId).order('created_at', { ascending: false })
+      .order('id', { ascending: false }).range(offset, offset + pageSize - 1));
+    rows.push(...batch);
+    if (batch.length < pageSize) return rows;
+  }
+}
+
+function readHabits(userId, day) {
+  return client.from('focusmind_daily_habits').select(HABIT_COLUMNS)
+    .eq('user_id', userId).eq('habit_date', day).maybeSingle();
+}
+
+async function enter(user, message = '') {
+  forgetAccount();
+  activeUser = user;
+  show('welcome', 'Carregando seus dados…');
+  const today = startOfToday();
+  const day = localDateKey(today);
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  try {
+    const [taskRows, checkIn, habitRows] = await Promise.all([
+      readTasks(user.id),
+      client.from('focusmind_check_ins').select('mood,note')
+        .eq('user_id', user.id).gte('created_at', today.toISOString())
+        .lt('created_at', tomorrow.toISOString()).order('created_at', { ascending: false })
+        .limit(1).maybeSingle(),
+      readHabits(user.id, day)
+    ]);
+    if (activeUser !== user) return;
+    const latest = result(checkIn);
+    habits = result(habitRows) || { habit_date: day, water_count: 0, pause_count: 0 };
+    tasks = taskRows;
+    mood = selectedMood = latest?.mood || '';
+    $('moodNote').value = latest?.note || '';
+    updateMoodButtons();
+    const name = user.user_metadata?.display_name;
+    $('hello').textContent = typeof name === 'string' && name.trim() ? 'Olá, ' + name : 'Olá!';
+    for (const screen of authScreens) $(screen).classList.add('hidden');
+    $('main').classList.remove('hidden');
+    $('bottom').classList.remove('hidden');
+    go('home');
+    notice(message);
+  } catch {
+    if (activeUser === user) {
+      show('login', 'Não foi possível carregar seus dados. Entre novamente para tentar de novo.', true);
+    }
+  }
+}
+
+function go(page) {
+  if (!activeUser || !pages.includes(page)) return;
+  currentPage = page;
+  for (const name of pages) $(name + 'Page').classList.toggle('hidden', name !== page);
+  document.querySelectorAll('.nav').forEach((button, index) => {
+    const active = ['home', 'tasks', 'checkin', 'progress'][index] === page;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  render();
+  notice();
+  window.scrollTo(0, 0);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function taskHTML(task) {
+  const title = escapeHTML(task.title);
+  const subject = escapeHTML(task.subject);
+  const priority = escapeHTML(task.priority);
+  const action = task.done ? 'Reabrir tarefa' : 'Concluir tarefa';
+  const pause = task.include_break ? ' · Pausa de 5 min' : '';
+  return `<div class="card task">
+    <button class="check ${task.done ? 'done' : ''}" type="button"
+      data-task-id="${escapeHTML(task.id)}" aria-label="${action}: ${title}">${task.done ? '✓' : ''}</button>
+    <div class="task-main">
+      <div class="task-title ${task.done ? 'done-text' : ''}">${title}</div>
+      <div class="meta">${subject} · ${task.estimated_minutes} min${pause}${task.done ? ' · Concluída' : ''}</div>
+    </div>
+    <span class="tag ${priority}">${priority}</span>
+  </div>`;
+}
+
+function renderHome() {
+  $('homeTasks').innerHTML = tasks.filter(task => !task.done).slice(0, 3).map(taskHTML).join('')
+    || '<p class="muted">Nenhuma tarefa pendente.</p>';
+  $('homeMood').textContent = mood ? 'Você está ' + mood.toLowerCase() : 'Como você está?';
+  $('waterText').textContent = habits.water_count + ' de 6 copos';
+  $('waterBar').style.width = habits.water_count / 6 * 100 + '%';
+  $('pauseText').textContent = habits.pause_count + ' de 2 pausas';
+  $('pauseBar').style.width = habits.pause_count / 2 * 100 + '%';
+}
+
+function renderTasks() {
+  const list = tasks.filter(task => filter === 'all' || task.done === (filter === 'done'));
+  $('taskList').innerHTML = list.map(taskHTML).join('') || '<p class="muted">Nada por aqui ainda.</p>';
+  $('taskCount').textContent = tasks.filter(task => task.done).length + ' de ' + tasks.length + ' concluídas';
+  document.querySelectorAll('.tabs button').forEach(button => {
+    const selected = button.dataset.filter === filter;
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+  const today = startOfToday();
+  $('week').innerHTML = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((label, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - today.getDay() + index);
+    return `<div class="day ${index === today.getDay() ? 'selected' : ''}">${label}<strong>${date.getDate()}</strong></div>`;
+  }).join('');
+}
+
+function filterTasks(value) {
+  filter = value;
+  renderTasks();
+}
+
+function renderProgress() {
+  const today = startOfToday();
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - 6 + index);
+    return { key: localDateKey(date), label: date.toLocaleDateString('pt-BR', { weekday: 'short' }), minutes: 0 };
+  });
+  const daysByKey = new Map(days.map(day => [day.key, day]));
+  for (const task of tasks.filter(task => task.done)) {
+    const day = daysByKey.get(localDateKey(new Date(task.created_at)));
+    if (day) day.minutes += task.estimated_minutes;
+  }
+  const total = days.reduce((sum, day) => sum + day.minutes, 0);
+  const max = Math.max(1, ...days.map(day => day.minutes));
+  $('hours').textContent = (total / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'h';
+  $('percent').textContent = Math.min(100, Math.round(total / 6)) + '%';
+  const habitPercent = Math.round((habits.water_count / 6 + habits.pause_count / 2) / 2 * 100) + '%';
+  $('habitPercent').textContent = habitPercent;
+  $('habitBar').style.width = habitPercent;
+  $('bars').innerHTML = days.map((day, index) => `<div class="barcol">
+    <span>${day.minutes}m</span><div class="bar ${index === 6 ? 'today' : ''}"
+    style="height:${Math.max(3, day.minutes / max * 80)}px"></div><span>${day.label}</span>
+  </div>`).join('');
+}
+
+function render() {
+  renderHome();
+  renderTasks();
+  renderProgress();
+}
+
+async function withWrite(button, action) {
+  const user = activeUser;
+  if (!user || writing || authPending) return;
+  writing = true;
+  button.disabled = $('logoutButton').disabled = true;
+  notice();
+  try {
+    const apply = await action(user.id);
+    if (activeUser === user) apply();
+  } catch {
+    if (activeUser === user) notice('Não foi possível confirmar a gravação. Tente novamente.', true);
+  } finally {
+    writing = false;
+    button.disabled = $('logoutButton').disabled = false;
+  }
+}
+
+function toggleTask(id, button) {
+  const task = tasks.find(item => item.id === id);
+  if (!task) return;
+  return withWrite(button, async userId => {
+    const updated = result(await client.from('focusmind_tasks').update({ done: !task.done })
+      .eq('id', id).eq('user_id', userId).select(TASK_COLUMNS).single());
+    return () => {
+      tasks = tasks.map(item => item.id === id ? updated : item);
+      render();
+    };
+  });
+}
+
+function saveTask(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = {
+    title: $('taskTitle').value.trim(),
+    subject: $('taskSubject').value.trim() || 'Geral',
+    estimated_minutes: Number($('taskTime').value || 30),
+    priority: $('taskPriority').value,
+    include_break: $('includeBreak').checked
+  };
+  if (!values.title) {
+    notice('Informe o título da tarefa.', true);
+    return;
+  }
+  return withWrite(event.submitter || form.querySelector('button'), async userId => {
+    const signature = JSON.stringify(values);
+    if (pendingTask?.signature !== signature) pendingTask = { signature, id: crypto.randomUUID() };
+    const row = result(await client.from('focusmind_tasks')
+      .upsert({ ...values, user_id: userId, id: pendingTask.id }, { onConflict: 'id', ignoreDuplicates: true })
+      .select(TASK_COLUMNS).maybeSingle());
+    const saved = row || result(await client.from('focusmind_tasks').select(TASK_COLUMNS)
+      .eq('id', pendingTask.id).eq('user_id', userId).single());
+    return () => {
+      pendingTask = undefined;
+      tasks = [saved, ...tasks.filter(task => task.id !== saved.id)];
+      form.reset();
+      filter = 'all';
+      if (currentPage === 'newtask') go('tasks');
+      else render();
+      notice('Tarefa salva.');
+    };
+  });
+}
+
+function updateMoodButtons() {
+  document.querySelectorAll('.mood').forEach(button => {
+    const selected = button.dataset.mood === selectedMood;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
+
+function chooseMood(value) {
+  selectedMood = value;
+  updateMoodButtons();
+}
+
+function saveMood(button) {
+  const value = selectedMood;
+  const note = $('moodNote').value;
+  if (!value) {
+    notice('Escolha como você está se sentindo.', true);
+    return;
+  }
+  return withWrite(button, async userId => {
+    const signature = JSON.stringify([value, note]);
+    if (pendingCheckIn?.signature !== signature) pendingCheckIn = { signature, id: crypto.randomUUID() };
+    result(await client.from('focusmind_check_ins')
+      .upsert({ id: pendingCheckIn.id, user_id: userId, mood: value, note }, { onConflict: 'id', ignoreDuplicates: true }));
+    return () => {
+      pendingCheckIn = undefined;
+      mood = value;
+      if (currentPage === 'checkin') go('home');
+      else render();
+      notice('Seu check-in foi registrado.');
+    };
+  });
+}
+
+function recordHabit(column, limit, button) {
+  return withWrite(button, async userId => {
+    const day = localDateKey();
+    result(await client.from('focusmind_daily_habits')
+      .upsert({ user_id: userId, habit_date: day }, { onConflict: 'user_id,habit_date', ignoreDuplicates: true }));
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const current = result(await readHabits(userId, day));
+      if (current[column] >= limit) return () => { habits = current; render(); };
+      const updated = result(await client.from('focusmind_daily_habits').update({ [column]: current[column] + 1 })
+        .eq('user_id', userId).eq('habit_date', day).eq(column, current[column])
+        .select(HABIT_COLUMNS).maybeSingle());
+      if (updated) return () => { habits = updated; render(); };
+    }
+    throw new Error('Concurrent habit update');
+  });
+}
+
+async function initialize() {
+  show('welcome', 'Verificando sua sessão…');
+  $('welcome').inert = true;
+  try {
+    client = supabase.createClient(PROJECT_URL, PUBLISHABLE_KEY);
+    client.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' && session) {
+        sessionStorage.setItem('focusmind-recovery-user', session.user.id);
+        show('reset');
+      }
+      if (event === 'SIGNED_OUT' && (activeUser || sessionStorage.getItem('focusmind-recovery-user'))) {
+        forgetAccount();
+        show('login');
+      }
+    });
+    const { session } = result(await client.auth.getSession());
+    if (redirect.has('error')) {
+      history.replaceState(null, '', location.pathname + location.search);
+      show('login', 'O link é inválido ou expirou. Solicite um novo link.', true);
+    } else if (session && (session.access_token === recoveryToken ||
+      sessionStorage.getItem('focusmind-recovery-user') === session.user.id)) {
+      sessionStorage.setItem('focusmind-recovery-user', session.user.id);
+      show('reset');
+    } else if (session) {
+      await enter(session.user);
+    } else {
+      show('welcome');
+    }
+  } catch {
+    show('welcome', 'Não foi possível acessar o Supabase. Recarregue a página para tentar novamente.', true);
+  } finally {
+    $('welcome').inert = !client;
+  }
+}
+
+$('dateLabel').textContent = new Date().toLocaleDateString('pt-BR', {
+  weekday: 'long', day: '2-digit', month: 'long'
+}).toUpperCase();
+$('main').addEventListener('click', event => {
+  const task = event.target.closest('button[data-task-id]');
+  if (task) toggleTask(task.dataset.taskId, task);
+});
+initialize();
 </script>
-</body></html>
+</body>
+</html>
